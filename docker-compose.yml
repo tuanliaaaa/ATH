@@ -1,0 +1,28 @@
+services:
+  web:
+    build:
+      context: ./backend
+    expose:
+      - "8000"
+    environment:
+      DJANGO_DEBUG: "0"
+      DJANGO_ALLOWED_HOSTS: web,localhost,127.0.0.1
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-docker-change-me-in-production}
+      DJANGO_SQLITE_PATH: /data/db.sqlite3
+    volumes:
+      - django_data:/data
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "0.0.0.0:8333:8333"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - web
+    restart: unless-stopped
+
+volumes:
+  django_data:
